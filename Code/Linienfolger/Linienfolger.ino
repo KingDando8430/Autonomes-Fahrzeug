@@ -21,11 +21,6 @@ const unsigned int BREMS_MS = 60;    // bremsdauer beim bremsen
 const unsigned long ECHO_TIMEOUT_US = 8000UL;  // max wartezeit auf ultraschall return
 const int KEIN_ECHO = 999;           // kein echo dann 999
 
-// ---------- Blinker ----------
-const byte BLINKER_AUS = 0;
-const byte BLINKER_LINKS = 1;
-const byte BLINKER_RECHTS = 2;
-
 // ---------- Zustand des Fahrzeugs ----------
 enum FahrZustand { FZ_STOP, FZ_VOR, FZ_RUECK, FZ_DREH_L, FZ_DREH_R,
                    FZ_KURVE_L, FZ_KURVE_R, FZ_RKURVE_L, FZ_RKURVE_R };
@@ -34,9 +29,12 @@ int  geschwindigkeit = 60;           // Geschwindigkeit (0-100)
 int  kurvenFaktor = 30;              // Claude sagt das braucht man: Innenseite in % der Außenseite (0 = Innenseite steht)
 int  trimKorrektur = 0;              // Claude sagt das braucht man: Feintrimmung in Zehntelprozent: > 0 = linke Seite langsamer, < 0 = rechte Seite langsamer (kann ein Programm selbst lernen)
 bool vorwaertsGesperrt = false;      // fahren blockiert
-byte blinkerWunsch = BLINKER_AUS;    // blinker manuell setzten
 
 void assistenzTick();                // Haken für Zusatzsysteme, wird weiter unten definiert
+
+// ---------- Pinbelegung der Linien-Sensoren ----------
+const byte PIN_IR_LINKS  = A0; //LDR links
+const byte PIN_IR_RECHTS = A1; //LDR rechts
 
 // ---------- Motoransteuerung ----------
 // -100 (voll rückwärts) ... 0 (stehen) ... +100 (voll vorwärts)
@@ -168,10 +166,6 @@ void warteMs(unsigned long ms) {
 // =====================================================================
 //  PROGRAMM: LINIENFOLGER
 // =====================================================================
-
-// ---------- Pinbelegung der Linien-Sensoren ----------
-const byte PIN_IR_LINKS  = A0; //LDR links
-const byte PIN_IR_RECHTS = A1; //LDR rechts
 
 // ---------- Einstellwerte ----------
 const byte SCHWARZ = HIGH;                      // falls LDRs 0 und 1 vertauschen
