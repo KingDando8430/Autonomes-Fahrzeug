@@ -1,0 +1,50 @@
+name: Arduino Code Check
+
+on:
+  push:
+    paths:
+      - "Code/**"
+      - ".github/workflows/code-check.yml"
+  pull_request:
+    paths:
+      - "Code/**"
+      - ".github/workflows/code-check.yml"
+  workflow_dispatch:
+
+jobs:
+  compile-check:
+    name: C++ / Arduino Compatibility
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Update Arduino Index
+        run: arduino-cli core update-index
+
+      - name: Install Arduino AVR Core
+        run: arduino-cli core install arduino:avr
+
+      - name: Find Arduino sketches
+        id: sketches
+        run: |
+          find Code -name '*.ino' -printf '%h\n' | sort -u > sketches.txt
+
+          if [ ! -s sketches.txt ]; then
+            echo "No Arduino sketches found."
+            exit 1
+          fi
+
+      - name: Compile Arduino sketches
+        run: |
+          while IFS= read -r sketch; do
+            echo "::group::Checking $sketch"
+            arduino-cli compile \
+              --fqbn arduino:avr:uno \
+              "$sketch"
+            echo "::endgroup::"
+          done < sketches.txt
